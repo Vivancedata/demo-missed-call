@@ -48,6 +48,20 @@ describe("missed-call page", () => {
     expect(screen.getByText(/paste a transcript, or pick one of the samples/i)).toBeVisible();
   });
 
+  it("offers the 35-second walkthrough above the tool, collapsed so the tool stays in view", () => {
+    render(<Home />);
+    const video = screen.getByLabelText("Missed-call demo video");
+    expect(video.tagName).toBe("VIDEO");
+    expect(video).toHaveAttribute("src", "/videos/missed-call-demo.mp4");
+    expect(video).toHaveAttribute("controls");
+    expect(video).toHaveAttribute("preload", "metadata");
+    const details = video.closest("details");
+    expect(details).not.toBeNull();
+    expect(details).not.toHaveAttribute("open");
+    expect(details?.querySelector("summary")).toHaveTextContent(/watch first/i);
+    expect(details!.compareDocumentPosition(transcript()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it("loads either sample transcript", async () => {
     const user = userEvent.setup();
     render(<Home />);
